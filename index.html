@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>הפקת דנ"א מתותים | מכון דוידסון</title>
+    <style>
+        :root {
+            --blue: #1a3a5c;
+            --green: #2a6041;
+            --red: #d4463a;
+            --gold: #e8a730;
+            --light: #f0f4f0;
+            --white: #ffffff;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: Arial, 'Segoe UI', Tahoma, sans-serif;
+            background: var(--light);
+            color: #2c3e2c;
+            line-height: 1.8;
+            direction: rtl;
+            overflow-x: hidden;
+        }
+
+        /* ===== NAV ===== */
+        nav {
+            position: sticky; top:0; z-index:200;
+            background: rgba(26,58,92,0.97);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.2);
+        }
+        nav ul {
+            list-style:none; display:flex; gap:4px;
+            max-width:1200px; margin:0 auto;
+            overflow-x:auto; padding:10px 20px;
+        }
+        nav a {
+            color:#fff; text-decoration:none; font-size:.82rem;
+            padding:6px 14px; border-radius:20px; white-space:nowrap;
+            transition: all .25s;
+        }
+        nav a:hover, nav a.active { background:rgba(255,255,255,.18); }
+
+        /* ===== HERO ===== */
+        .hero {
+            position:relative; min-height:100vh;
+            display:flex; flex-direction:column;
+            align-items:center; justify-content:center;
+            background: linear-gradient(135deg, #0d2137 0%, #1a3a5c 30%, #1e5035 70%, #8b2020 100%);
+            color:#fff; text-align:center; padding:40px 20px;
+            overflow:hidden;
+        }
+        .hero canvas {
+            position:absolute; top:0; left:0; width:100%; height:100%;
+            pointer-events:none; opacity:.6;
+        }
+        .hero-content { position:relative; z-index:2; }
+        .hero .logo {
+            max-width:380px; margin-bottom:30px;
+            filter: brightness(0) invert(1); opacity:.85;
+        }
+        .hero h1 {
+            font-size:3.2rem; margin-bottom:12px;
+            text-shadow: 0 3px 20px rgba(0,0,0,.4);
+            animation: fadeInUp .8s ease-out;
+        }
+        .hero .subtitle {
+            font-size:1.2rem; opacity:.85; margin-bottom:30px;
+            animation: fadeInUp .8s .2s ease-out both;
+        }
+        .hero .authors {
+            font-size:.95rem; opacity:.7;
+            animation: fadeInUp .8s .4s ease-out both;
+        }
+        .scroll-hint {
+            position:absolute; bottom:30px; left:50%;
+            transform:translateX(-50%);
+            animation: bounce 2s infinite; z-index:2;
+            color:rgba(255,255,255,.6); font-size:.85rem;
+            text-align:center;
+        }
+        .scroll-hint .arrow {
+            display:block; font-size:1.5rem; margin-top:4px;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity:0; transform:translateY(30px); }
+            to { opacity:1; transform:translateY(0); }
+        }
+        @keyframes bounce {
+            0%,100% { transform:translateX(-50%) translateY(0); }
+            50% { transform:translateX(-50%) translateY(-10px); }
+        }
+
+        /* ===== MAIN ===== */
+        .container { max-width:1000px; margin:0 auto; padding:40px 20px 60px; }
+
+        /* ===== SECTION REVEAL ===== */
+        .reveal {
+            opacity:0; transform:translateY(40px);
+            transition: opacity .7s ease, transform .7s ease;
+        }
+        .reveal.visible {
+            opacity:1; transform:translateY(0);
+        }
+
+        /* ===== CARDS ===== */
+        .card {
+            background:#fff; border-radius:20px;
+            padding:36px 40px; margin-bottom:32px;
+            box-shadow: 0 4px 24px rgba(0,0,0,.06);
+            transition: transform .3s, box-shadow .3s;
+        }
+        .card:hover {
+            transform:translateY(-3px);
+            box-shadow: 0 8px 32px rgba(0,0,0,.1);
+        }
+        .card-header {
+            display:flex; align-items:center; gap:14px;
+            margin-bottom:22px; padding-bottom:16px;
+            border-bottom:2px solid #e8ede8;
+        }
+        .card-header img { width:44px; height:44px; flex-shrink:0; }
+        .card-header h2 { font-size:1.55rem; color:var(--blue); }
+
+        /* ===== SAFETY ===== */
+        .safety { border-right:5px solid var(--gold); background:linear-gradient(to left,#fffbf0,#fff); }
+        .safety .card-header { border-bottom-color:#f0ddb0; }
+        .safety .card-header h2 { color:#b87a00; }
+        .safety-content {
+            display:flex; align-items:center; gap:20px;
+            padding:16px 20px; background:#fff8e8; border-radius:12px;
+        }
+        .safety-icon-anim {
+            width:60px; height:60px; flex-shrink:0;
+            position:relative;
+        }
+        .safety-icon-anim .shield {
+            width:60px; height:60px;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%,100% { transform:scale(1); }
+            50% { transform:scale(1.08); }
+        }
+        .safety-items { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+        .safety-badge {
+            display:inline-flex; align-items:center; gap:6px;
+            padding:8px 16px; background:#fff3d8; border-radius:30px;
+            font-size:.92rem; border:1px solid #f0ddb0;
+        }
+        .safety-badge .icon { font-size:1.2rem; }
+
+        /* ===== TWO COLUMNS ===== */
+        .two-cols { display:grid; grid-template-columns:1fr 1fr; gap:32px; }
+        @media(max-width:700px) { .two-cols { grid-template-columns:1fr; } }
+
+        .item-list { list-style:none; }
+        .item-list li {
+            padding:12px 16px; border-radius:10px;
+            display:flex; align-items:center; gap:12px;
+            transition: all .25s; cursor:default;
+        }
+        .item-list li:nth-child(odd) { background:#f4f8f4; }
+        .item-list li:hover { background:#e0f0e0; transform:translateX(-4px); }
+        .item-list li .dot {
+            width:10px; height:10px; background:var(--green);
+            border-radius:50%; flex-shrink:0;
+            transition: transform .2s;
+        }
+        .item-list li:hover .dot { transform:scale(1.4); }
+
+        /* ===== PREPARATION ===== */
+        .preparation { border-right:5px solid #3a7bd5; background:linear-gradient(to left,#f0f5ff,#fff); }
+        .preparation .card-header h2 { color:#2a5db0; }
+        .preparation .card-header { border-bottom-color:#c8d8f0; }
+        .prep-steps { list-style:none; }
+        .prep-steps li {
+            padding:14px 18px 14px 18px; margin-bottom:12px;
+            background:#f0f5ff; border-radius:12px;
+            position:relative; padding-right:54px;
+            transition: all .25s;
+        }
+        .prep-steps li:hover { background:#e0ecff; transform:translateX(-4px); }
+        .prep-steps li::before {
+            content:attr(data-num);
+            position:absolute; right:12px; top:50%; transform:translateY(-50%);
+            width:32px; height:32px; background:#3a7bd5; color:#fff;
+            border-radius:50%; display:flex; align-items:center;
+            justify-content:center; font-weight:bold; font-size:.9rem;
+        }
+
+        /* ===== INTERACTIVE EXPERIMENT SIMULATION ===== */
+        .sim-section {
+            background:#fff; border-radius:20px;
+            padding:36px 40px; margin-bottom:32px;
+            box-shadow: 0 4px 24px rgba(0,0,0,.06);
+            border-right:5px solid var(--green);
+        }
+        .sim-section .card-header h2 { color:var(--green); }
+        .sim-section .card-header { border-bottom-color:#c0dcc0; }
+
+        .sim-container {
+            display:grid; grid-template-columns:1fr 340px; gap:30px;
+            margin-top:20px;
+        }
+        @media(max-width:800px) {
+            .sim-container { grid-template-columns:1fr; }
+        }
+
+        .sim-steps-list { list-style:none; }
+        .sim-step {
+            padding:14px 18px; margin-bottom:10px;
+            border-radius:12px; cursor:pointer;
+            transition: all .3s; position:relative;
+            padding-right:50px; border:2px solid transparent;
+        }
+        .sim-step:hover { background:#f4f9f4; }
+        .sim-step.active {
+            background:#e8f4e8; border-color:var(--green);
+            box-shadow: 0 2px 12px rgba(42,96,65,.15);
+        }
+        .sim-step.completed { opacity:.6; }
+        .sim-step.completed::after {
+            content:'✓'; position:absolute; left:16px; top:50%;
+            transform:translateY(-50%); color:var(--green);
+            font-size:1.3rem; font-weight:bold;
+        }
+        .sim-step .step-num {
+            position:absolute; right:10px; top:50%; transform:translateY(-50%);
+            width:32px; height:32px; border-radius:50%;
+            display:flex; align-items:center; justify-content:center;
+            font-weight:bold; font-size:.85rem; color:#fff;
+            background:#aaa; transition: background .3s;
+        }
+        .sim-step.active .step-num { background:var(--green); }
+        .sim-step.completed .step-num { background:#90c090; }
+        .sim-step .step-text { font-size:.92rem; line-height:1.6; }
+        .sim-step.warning-step.active {
+            background:#fff8e8; border-color:var(--gold);
+        }
+        .sim-step.warning-step .step-text { font-weight:bold; }
+
+        /* Simulation Canvas Panel */
+        .sim-panel {
+            position:sticky; top:80px;
+            background:linear-gradient(135deg,#f8fbf8,#f0f8f0);
+            border-radius:16px; overflow:hidden;
+            border:2px solid #d0e0d0;
+            height:440px;
+        }
+        .sim-canvas-wrap {
+            width:100%; height:340px; position:relative;
+        }
+        .sim-canvas-wrap canvas {
+            width:100%; height:100%;
+        }
+        .sim-controls {
+            display:flex; gap:8px; padding:12px; justify-content:center;
+            background:#fff; border-top:1px solid #e0e8e0;
+        }
+        .sim-btn {
+            padding:8px 20px; border:none; border-radius:25px;
+            font-size:.85rem; cursor:pointer; transition:all .2s;
+            font-family:inherit;
+        }
+        .sim-btn-prev { background:#e0e8e0; color:#555; }
+        .sim-btn-prev:hover { background:#d0d8d0; }
+        .sim-btn-next { background:var(--green); color:#fff; }
+        .sim-btn-next:hover { background:#1e5035; }
+        .sim-btn:disabled { opacity:.4; cursor:not-allowed; }
+        .sim-step-label {
+            padding:6px 14px; background:rgba(42,96,65,.1);
+            border-radius:8px; text-align:center; font-size:.82rem;
+            color:var(--green); font-weight:bold;
+            margin:8px 12px 0;
+        }
+
+        /* ===== CELL MEMBRANE VISUALIZATION ===== */
+        .membrane-viz {
+            background:#fff; border-radius:20px;
+            padding:36px 40px; margin-bottom:32px;
+            box-shadow: 0 4px 24px rgba(0,0,0,.06);
+            border-right:5px solid var(--blue);
+        }
+        .membrane-viz .card-header h2 { color:var(--blue); }
+        .membrane-canvas-wrap {
+            width:100%; height:320px;
+            background: linear-gradient(135deg,#f0f4ff,#f8f8ff);
+            border-radius:14px; overflow:hidden;
+            margin-top:16px; position:relative;
+        }
+        .membrane-canvas-wrap canvas { width:100%; height:100%; }
+        .membrane-controls {
+            display:flex; gap:12px; margin-top:14px;
+            justify-content:center; flex-wrap:wrap;
+        }
+        .membrane-btn {
+            padding:10px 24px; border:2px solid var(--blue);
+            background:#fff; color:var(--blue); border-radius:30px;
+            cursor:pointer; font-size:.9rem; font-family:inherit;
+            transition:all .25s; font-weight:bold;
+        }
+        .membrane-btn:hover, .membrane-btn.active {
+            background:var(--blue); color:#fff;
+        }
+        .membrane-label {
+            text-align:center; margin-top:12px; font-size:.9rem;
+            color:#666; min-height:24px;
+        }
+
+        /* ===== PLOIDY COMPARISON ===== */
+        .ploidy-section {
+            background:#fff; border-radius:20px;
+            padding:36px 40px; margin-bottom:32px;
+            box-shadow: 0 4px 24px rgba(0,0,0,.06);
+        }
+        .ploidy-section .card-header h2 { color:var(--blue); }
+        .ploidy-grid {
+            display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr));
+            gap:20px; margin-top:16px;
+        }
+        .ploidy-card {
+            text-align:center; padding:24px 16px;
+            border-radius:16px; transition:all .3s;
+            cursor:default;
+        }
+        .ploidy-card:hover { transform:translateY(-4px); }
+        .ploidy-card.human { background:linear-gradient(135deg,#f0f0ff,#e8e8ff); border:2px solid #c8c8f0; }
+        .ploidy-card.strawberry { background:linear-gradient(135deg,#fff0f0,#ffe8e8); border:2px solid #f0c8c8; }
+        .ploidy-card h3 { font-size:1.1rem; margin-bottom:8px; }
+        .ploidy-card .ploidy-num { font-size:2.8rem; font-weight:bold; margin:8px 0; }
+        .ploidy-card.human .ploidy-num { color:#5555cc; }
+        .ploidy-card.strawberry .ploidy-num { color:var(--red); }
+        .ploidy-card .ploidy-label { font-size:.85rem; color:#888; }
+        .ploidy-dna-wrap {
+            display:flex; justify-content:center; gap:4px;
+            margin:12px 0 6px; min-height:40px; flex-wrap:wrap;
+        }
+        .dna-copy {
+            width:18px; height:36px; border-radius:4px;
+            animation: dnaAppear .4s ease-out both;
+        }
+        .ploidy-card.human .dna-copy { background:linear-gradient(180deg,#7777dd,#5555cc); }
+        .ploidy-card.strawberry .dna-copy { background:linear-gradient(180deg,#e06060,#cc3333); }
+        @keyframes dnaAppear {
+            from { transform:scaleY(0); opacity:0; }
+            to { transform:scaleY(1); opacity:1; }
+        }
+
+        /* ===== DNA PRECIPITATION SIMULATION ===== */
+        .precip-section {
+            background:#fff; border-radius:20px;
+            padding:36px 40px; margin-bottom:32px;
+            box-shadow: 0 4px 24px rgba(0,0,0,.06);
+            border-right:5px solid #8e44ad;
+        }
+        .precip-section .card-header h2 { color:#8e44ad; }
+        .precip-canvas-wrap {
+            width:100%; height:350px;
+            background:linear-gradient(180deg,#f8f4ff,#f0ecff);
+            border-radius:14px; overflow:hidden;
+            position:relative; margin-top:16px;
+        }
+        .precip-canvas-wrap canvas { width:100%; height:100%; }
+        .precip-controls {
+            display:flex; gap:12px; margin-top:14px;
+            justify-content:center; align-items:center; flex-wrap:wrap;
+        }
+        .precip-btn {
+            padding:10px 24px; border:2px solid #8e44ad;
+            background:#fff; color:#8e44ad; border-radius:30px;
+            cursor:pointer; font-size:.9rem; font-family:inherit;
+            transition:all .25s; font-weight:bold;
+        }
+        .precip-btn:hover { background:#8e44ad; color:#fff; }
+        .precip-slider-wrap {
+            display:flex; align-items:center; gap:8px;
+        }
+        .precip-slider-wrap label { font-size:.85rem; color:#666; white-space:nowrap; }
+        .precip-slider {
+            width:120px; accent-color:#8e44ad;
+        }
+        .precip-label {
+            text-align:center; margin-top:10px; font-size:.9rem; color:#666;
+        }
+
+        /* ===== RESULTS ===== */
+        .results { border-right:5px solid #27ae60; background:linear-gradient(to left,#f0faf4,#fff); }
+        .results .card-header h2 { color:#1e8449; }
+        .results .card-header { border-bottom-color:#b8e6c8; }
+        .results ul { list-style:none; }
+        .results li {
+            padding:14px 18px; margin-bottom:10px;
+            background:#e8f8e8; border-radius:12px;
+            position:relative; padding-right:44px;
+            transition:all .25s;
+        }
+        .results li:hover { background:#d8f0d8; transform:translateX(-4px); }
+        .results li::before {
+            content:'✓'; position:absolute; right:16px; top:14px;
+            color:#27ae60; font-weight:bold; font-size:1.3rem;
+        }
+
+        /* ===== EXPLANATION ===== */
+        .explanation {
+            background:linear-gradient(135deg,#f8fbff,#f0f8f4);
+            border-right:5px solid var(--blue);
+        }
+        .explanation .card-header h2 { color:var(--blue); }
+        .explanation p {
+            margin-bottom:16px; text-align:justify; line-height:2;
+        }
+        .explanation p:last-of-type { margin-bottom:0; }
+        .explanation .highlight {
+            background:linear-gradient(120deg,rgba(42,96,65,.08),rgba(42,96,65,.15));
+            padding:2px 6px; border-radius:4px; font-weight:bold;
+        }
+
+        /* ===== HYDROGEN BOND VIZ ===== */
+        .hbond-viz {
+            margin:20px 0; padding:20px;
+            background:#fff; border-radius:14px;
+            border:1px solid #e0e8e0;
+        }
+        .hbond-canvas-wrap {
+            width:100%; height:200px;
+            border-radius:10px; overflow:hidden;
+        }
+        .hbond-canvas-wrap canvas { width:100%; height:100%; }
+        .hbond-legend {
+            display:flex; gap:20px; justify-content:center;
+            margin-top:12px; flex-wrap:wrap;
+        }
+        .hbond-legend-item {
+            display:flex; align-items:center; gap:6px;
+            font-size:.82rem; color:#666;
+        }
+        .hbond-legend-dot {
+            width:14px; height:14px; border-radius:50%;
+        }
+
+        /* ===== TIPS ===== */
+        .tips { border-right:5px solid #f39c12; background:linear-gradient(to left,#fffdf5,#fff); }
+        .tips .card-header h2 { color:#d4870e; }
+        .tips .card-header { border-bottom-color:#f0ddb0; }
+        .tips ul { list-style:none; }
+        .tips li {
+            padding:12px 18px; margin-bottom:10px;
+            background:#fffbf0; border-radius:10px;
+            position:relative; padding-right:44px;
+            transition:all .25s;
+        }
+        .tips li:hover { background:#fff3d8; transform:translateX(-4px); }
+        .tips li::before {
+            content:'💡'; position:absolute; right:14px; top:12px;
+        }
+
+        /* ===== DISPOSAL ===== */
+        .disposal { border-right:5px solid #7f8c8d; background:#fafafa; }
+        .disposal .card-header h2 { color:#5a6a6a; }
+        .disposal .card-header { border-bottom-color:#dce0e0; }
+        .disposal p { padding:14px 18px; background:#f0f2f2; border-radius:10px; }
+
+        /* ===== FOOTER ===== */
+        footer {
+            text-align:center; padding:40px 20px;
+            background:var(--blue); color:rgba(255,255,255,.7); font-size:.9rem;
+        }
+        footer img {
+            max-width:220px; filter:brightness(0) invert(1);
+            opacity:.5; margin-bottom:14px;
+        }
+
+        /* ===== PROGRESS BAR ===== */
+        .progress-bar {
+            position:fixed; top:0; left:0; width:0; height:3px;
+            background:linear-gradient(90deg,var(--green),var(--gold),var(--red));
+            z-index:300; transition:width .1s;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media(max-width:600px) {
+            .hero h1 { font-size:2rem; }
+            .hero .logo { max-width:240px; }
+            .card, .sim-section, .membrane-viz, .ploidy-section, .precip-section {
+                padding:22px 18px; border-radius:14px;
+            }
+            .card-header h2 { font-size:1.2rem; }
+            .sim-container { grid-template-columns:1fr; }
+            .sim-panel { position:relative; top:auto; height:auto; }
+            .sim-canvas-wrap { height:260px; }
+        }
+
+        /* ===== PRINT ===== */
+        @media print {
+            nav, .progress-bar, .scroll-hint, .sim-controls,
+            .membrane-controls, .precip-controls { display:none; }
+            .hero { min-height:auto; padding:30px 20px; }
+            .card, .sim-section, .membrane-viz, .ploidy-section, .precip-section {
+                box-shadow:none; border:1px solid #ddd; break-inside:avoid;
+            }
+            body { background:#fff; }
+            .reveal { opacity:1!important; transform:none!important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- Navigation -->
+<nav id="mainNav">
+    <ul>
+        <li><a href="#safety">בטיחות</a></li>
+        <li><a href="#equipment">ציוד</a></li>
+        <li><a href="#materials">חומרים</a></li>
+        <li><a href="#preparation">הכנה</a></li>
+        <li><a href="#experiment">הניסוי</a></li>
+        <li><a href="#membrane">קרום התא</a></li>
+        <li><a href="#ploidy">פלואידיות</a></li>
+        <li><a href="#precipitation">שיקוע DNA</a></li>
+        <li><a href="#results">תוצאות</a></li>
+        <li><a href="#explanation">הסבר מדעי</a></li>
+        <li><a href="#tips">טיפים</a></li>
+    </ul>
+</nav>
+
+<!-- Hero with DNA Helix Animation -->
+<header class="hero">
+    <canvas id="heroCanvas"></canvas>
+    <div class="hero-content">
+        <img src="images/image1.png" alt="מכון דוידסון - לבורנט TEAM" class="logo">
+        <h1>הפקת דנ"א מתותים</h1>
+        <p class="subtitle">ניסוי מעשי להפקת DNA מתאי תות שדה</p>
+        <p class="authors">בהמלצת: קימוב קטרינה, פרחיודקי לודמילה, רוחמה אייל, תמר פרץ</p>
+    </div>
+    <div class="scroll-hint">
+        גללו למטה להתחלה
+        <span class="arrow">&#8595;</span>
+    </div>
+</header>
+
+<main class="container">
+
+    <!-- Safety -->
+    <section id="safety" class="card safety reveal">
+        <div class="card-header">
+            <img src="images/image2.png" alt="בטיחות">
+            <h2>הוראות בטיחות</h2>
+        </div>
+        <div class="safety-content">
+            <div class="safety-icon-anim">
+                <img src="images/image2.png" alt="" class="shield">
+            </div>
+            <div>
+                <p style="margin-bottom:10px;">מומלץ לעבוד עם ציוד מגן אישי:</p>
+                <div class="safety-items">
+                    <span class="safety-badge"><span class="icon">🥼</span> חלוק</span>
+                    <span class="safety-badge"><span class="icon">👟</span> נעליים סגורות</span>
+                    <span class="safety-badge"><span class="icon">🧤</span> כפפות</span>
+                    <span class="safety-badge"><span class="icon">🥽</span> משקפי מגן</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Equipment + Materials -->
+    <div class="two-cols">
+        <section id="equipment" class="card reveal">
+            <div class="card-header">
+                <img src="images/image3.png" alt="ציוד">
+                <h2>ציוד/כלים דרושים</h2>
+            </div>
+            <ul class="item-list">
+                <li><span class="dot"></span>בלנדר מוט או מזלג</li>
+                <li><span class="dot"></span>משפך או מסננת</li>
+                <li><span class="dot"></span>פד גזה</li>
+                <li><span class="dot"></span>כפית</li>
+                <li><span class="dot"></span>2 כוסות כימיות (רצוי מפלסטיק) 250 מ"ל</li>
+                <li><span class="dot"></span>כוס כימית זכוכית 100 מ"ל</li>
+                <li><span class="dot"></span>קיסם ארוך או שיפוד עץ</li>
+                <li><span class="dot"></span>פיפטת פסטר</li>
+                <li><span class="dot"></span>משורה 100 מ"ל</li>
+            </ul>
+        </section>
+
+        <section id="materials" class="card reveal">
+            <div class="card-header">
+                <img src="images/image4.png" alt="חומרים">
+                <h2>חומרים דרושים</h2>
+            </div>
+            <ul class="item-list">
+                <li><span class="dot"></span>תותי שדה טריים או קפואים</li>
+                <li><span class="dot"></span>סבון כלים</li>
+                <li><span class="dot"></span>אתנול 96%-100% מקורר במקפיא</li>
+            </ul>
+        </section>
+    </div>
+
+    <!-- Preparation -->
+    <section id="preparation" class="card preparation reveal">
+        <div class="card-header">
+            <img src="images/image5.png" alt="הכנה">
+            <h2>מהלך ההכנה — הכנה על ידי הלבורנט</h2>
+        </div>
+        <ol class="prep-steps">
+            <li data-num="1">הכניסו כ-4 תותים גדולים בכוס כימית (עדיף מפלסטיק) לכל קבוצה.</li>
+            <li data-num="2">הכניסו אתנול למקפיא מספר שעות לפני ההדגמה. חלקו את האתנול (כ-20 מ"ל) לתלמידים לקראת השימוש בו.</li>
+            <li data-num="3">מהלו את סבון הכלים ביחס של 1:10 (להכנת 200 מ"ל תמיסה מהולה: 20 מ"ל סבון עם 180 מ"ל מים).</li>
+        </ol>
+    </section>
+
+    <!-- Interactive Experiment Simulation -->
+    <section id="experiment" class="sim-section reveal">
+        <div class="card-header">
+            <img src="images/image6.png" alt="ניסוי">
+            <h2>מהלך הדגמה/ניסוי — סימולציה אינטראקטיבית</h2>
+        </div>
+        <div class="sim-container">
+            <ol class="sim-steps-list" id="simStepsList">
+                <li class="sim-step active" data-sim="0">
+                    <span class="step-num">1</span>
+                    <span class="step-text">מעכו היטב את התותים בעזרת בלנדר מוט למחית חלקה ללא גושים או על ידי מעיכה בעזרת מזלג. אפשר להוסיף מעט מי ברז, כ-10 מ"ל, תוך כדי מעיכה.</span>
+                </li>
+                <li class="sim-step" data-sim="1">
+                    <span class="step-num">2</span>
+                    <span class="step-text">הניחו את המשפך על כוס נקייה ומעליה הניחו פד גזה. אפשר להשתמש במסננת במקום במשפך ופד גזה.</span>
+                </li>
+                <li class="sim-step" data-sim="2">
+                    <span class="step-num">3</span>
+                    <span class="step-text">סננו את המחית לכוס נקייה. העזרו בכפית לזירוז הסינון.</span>
+                </li>
+                <li class="sim-step" data-sim="3">
+                    <span class="step-num">4</span>
+                    <span class="step-text">מדדו בעזרת משורה את נפח הנוזל המסונן ומזגו לכוס כימית מזכוכית כמות של 100 מ"ל.</span>
+                </li>
+                <li class="sim-step" data-sim="4">
+                    <span class="step-num">5</span>
+                    <span class="step-text">מדדו תמיסה מהולה של סבון כלים, בנפח השווה למחצית מנפח תסנין התותים.</span>
+                </li>
+                <li class="sim-step" data-sim="5">
+                    <span class="step-num">6</span>
+                    <span class="step-text">הוסיפו את תמיסת הסבון המהולה לכוס עם תסנין התותים.</span>
+                </li>
+                <li class="sim-step" data-sim="6">
+                    <span class="step-num">7</span>
+                    <span class="step-text">ערבבו באיטיות בעזרת כפית את התמיסה למשך 2-3 דקות. השתדלו לא להקציף את התמיסה יותר מדי.</span>
+                </li>
+                <li class="sim-step warning-step" data-sim="7">
+                    <span class="step-num">8</span>
+                    <span class="step-text">הרכיבו משקפי מגן.</span>
+                </li>
+                <li class="sim-step" data-sim="8">
+                    <span class="step-num">9</span>
+                    <span class="step-text">מזגו בזהירות מעט אתנול קר על הדופן הפנימית של הכוס. גובה האתנול צריך להיות כ-2-3 ס"מ מעל שטח פני תסנין התותים.</span>
+                </li>
+                <li class="sim-step" data-sim="9">
+                    <span class="step-num">10</span>
+                    <span class="step-text">התבוננו מצד הכוס כדי לראות את חוטי ה-DNA הצפים באתנול.</span>
+                </li>
+            </ol>
+            <div class="sim-panel">
+                <div class="sim-canvas-wrap">
+                    <canvas id="simCanvas"></canvas>
+                </div>
+                <div class="sim-step-label" id="simLabel">שלב 1: מעיכת התותים</div>
+                <div class="sim-controls">
+                    <button class="sim-btn sim-btn-prev" id="simPrev" disabled>&#8594; הקודם</button>
+                    <button class="sim-btn sim-btn-next" id="simNext">הבא &#8592;</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cell Membrane Visualization -->
+    <section id="membrane" class="membrane-viz reveal">
+        <div class="card-header">
+            <img src="images/image8.png" alt="קרום">
+            <h2>ויזואליזציה: פירוק קרום התא בעזרת סבון</h2>
+        </div>
+        <p style="color:#666;margin-bottom:8px;">קרום התא בנוי ממולקולות שומן (פוספוליפידים). הסבון הורס את הקרום ומשחרר את תוכן התא, כולל ה-DNA.</p>
+        <div class="membrane-canvas-wrap">
+            <canvas id="membraneCanvas"></canvas>
+        </div>
+        <div class="membrane-controls">
+            <button class="membrane-btn" id="memBtnIntact" onclick="setMembraneState('intact')">תא שלם</button>
+            <button class="membrane-btn" id="memBtnSoap" onclick="setMembraneState('soap')">הוספת סבון</button>
+            <button class="membrane-btn" id="memBtnBroken" onclick="setMembraneState('broken')">קרום מפורק</button>
+        </div>
+        <div class="membrane-label" id="membraneLabel">לחצו על הכפתורים כדי לראות את תהליך פירוק קרום התא</div>
+    </section>
+
+    <!-- Ploidy Comparison -->
+    <section id="ploidy" class="ploidy-section reveal">
+        <div class="card-header">
+            <img src="images/image8.png" alt="פלואידיות">
+            <h2>למה דווקא תותים? השוואת כמות DNA</h2>
+        </div>
+        <p style="color:#666;margin-bottom:16px;">תאי התות הם אוקטפלואידים — בעלי 8 עותקים של המטען הגנטי, לעומת 2 בלבד בתא האדם. לכן קל יותר לראות את ה-DNA בניסוי.</p>
+        <div class="ploidy-grid">
+            <div class="ploidy-card human">
+                <h3>תא אדם</h3>
+                <div class="ploidy-label">דיפלואידי</div>
+                <div class="ploidy-num">2n</div>
+                <div class="ploidy-dna-wrap" id="humanDna"></div>
+                <div style="font-size:.82rem;color:#888;">2 עותקים</div>
+            </div>
+            <div class="ploidy-card strawberry">
+                <h3>תא תות</h3>
+                <div class="ploidy-label">אוקטפלואידי</div>
+                <div class="ploidy-num">8n</div>
+                <div class="ploidy-dna-wrap" id="strawberryDna"></div>
+                <div style="font-size:.82rem;color:#888;">8 עותקים — פי 4 יותר DNA!</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- DNA Precipitation Simulation -->
+    <section id="precipitation" class="precip-section reveal">
+        <div class="card-header">
+            <img src="images/image6.png" alt="שיקוע">
+            <h2>סימולציה: שיקוע DNA באתנול</h2>
+        </div>
+        <p style="color:#666;margin-bottom:8px;">צפו כיצד הוספת אתנול קר גורמת למולקולות ה-DNA להיפרד מהתמיסה ולצוף כלפי מעלה כחוטים לבנים.</p>
+        <div class="precip-canvas-wrap">
+            <canvas id="precipCanvas"></canvas>
+        </div>
+        <div class="precip-controls">
+            <button class="precip-btn" id="precipStart" onclick="startPrecipitation()">הוסיפו אתנול</button>
+            <button class="precip-btn" id="precipReset" onclick="resetPrecipitation()">אפסו</button>
+            <div class="precip-slider-wrap">
+                <label>טמפרטורת אתנול:</label>
+                <input type="range" class="precip-slider" id="precipTemp" min="-20" max="20" value="-18"
+                       oninput="updateTempLabel()">
+                <span id="tempLabel">-18°C</span>
+            </div>
+        </div>
+        <div class="precip-label" id="precipLabel">לחצו "הוסיפו אתנול" כדי להתחיל את הסימולציה</div>
+    </section>
+
+    <!-- Results -->
+    <section id="results" class="card results reveal">
+        <div class="card-header">
+            <img src="images/image7.png" alt="תוצאות">
+            <h2>תוצאות צפויות</h2>
+        </div>
+        <ul>
+            <li>חוטי ה-DNA של התותים יצופו למעלה אל תוך תמיסת האתנול וייראו כחוטים לבנים.</li>
+            <li>אפשר לאסוף את החוטים בעזרת קיסם או פיפטה.</li>
+        </ul>
+    </section>
+
+    <!-- Explanation -->
+    <section id="explanation" class="card explanation reveal">
+        <div class="card-header">
+            <img src="images/image8.png" alt="הסבר">
+            <h2>הסבר מדעי</h2>
+        </div>
+        <p>מומלץ לבצע את הניסוי דווקא עם תותים כיוון שתאי התות הינם <span class="highlight">אוקטפלואידים</span> – בעלי 8 עותקים של המטען הגנטי (להזכירכם תא האדם הוא דיפלואידי), כלומר בעלי DNA רב שאפשר לראות בצורה ברורה בהפקה.</p>
+        <p>כדי להפריד את ה-DNA מתוך התא עלינו להרוס את <span class="highlight">קרום התא</span> הבנוי בעיקר ממולקולות של שומן. הוספת הסבון הורסת את קרום התא.</p>
+
+        <!-- Hydrogen Bond Visualization -->
+        <div class="hbond-viz">
+            <h3 style="text-align:center;margin-bottom:12px;color:var(--blue);font-size:1rem;">ויזואליזציה: קשרי מימן — מים, DNA ואתנול</h3>
+            <div class="hbond-canvas-wrap">
+                <canvas id="hbondCanvas"></canvas>
+            </div>
+            <div class="hbond-legend">
+                <span class="hbond-legend-item"><span class="hbond-legend-dot" style="background:#4488ff;"></span> מים</span>
+                <span class="hbond-legend-item"><span class="hbond-legend-dot" style="background:#ff4466;"></span> DNA</span>
+                <span class="hbond-legend-item"><span class="hbond-legend-dot" style="background:#44cc88;"></span> אתנול</span>
+                <span class="hbond-legend-item"><span class="hbond-legend-dot" style="background:transparent;border:2px dashed #aaa;"></span> קשר מימן</span>
+            </div>
+        </div>
+
+        <p>הוספת האתנול הקר לתמיסה משקעת את מולקולות ה-DNA מתוך התמיסה המימית וחושפת אותן. אתנול הוא מעט פחות פולארי ממים – ולכן אינו מסוגל להמיס DNA בתוכו (ה-DNA הוא מולקולה מאוד פולארית) – ולכן הוספת האתנול גורמת ל<span class="highlight">'שיקוע' (precipitation)</span> שלו. מבחינה כימית אפשר לומר כי כאשר ה-DNA מומס במים הוא יוצר <span class="highlight">קשרי מימן</span> עם מולקולות המים. הוספת אתנול לתמיסה גורמת למים ליצור עם האתנול קשרי מימן במקום ה-DNA, מה שגורם למולקולות ה-DNA להיצמד זו לזו ולהיפרד מהתמיסה בנקודת המגע בין האתנול למים, כפי שראינו בניסוי. קירור האתנול לטמפרטורה נמוכה מוריד עוד יותר את יכולת ההמסה שלו. בנוסף, עוצרת הטמפרטורה הנמוכה את פעולת אנזימי הפירוק שקיימים בתאים באופן טבעי המפרקים גם את ה-DNA, ובכך משפרת את המיצוי ואת תוצאות הניסוי – מולקולות ה-DNA נשמרות גדולות ולא מפורקות.</p>
+    </section>
+
+    <!-- Tips -->
+    <section id="tips" class="card tips reveal">
+        <div class="card-header">
+            <img src="images/image9.png" alt="טיפים">
+            <h2>טיפים</h2>
+        </div>
+        <ul>
+            <li>אפשר להחליף את תות השדה באפונה או בנבט חיטה.</li>
+            <li>אפשר להשתמש בתותים או באפונה קפואים.</li>
+            <li>ניסוי המדגים הפקת דנ"א: הפקת דנ"א מתותים.</li>
+        </ul>
+    </section>
+
+    <!-- Disposal -->
+    <section id="disposal" class="card disposal reveal">
+        <div class="card-header">
+            <img src="images/image10.png" alt="פינוי">
+            <h2>פינוי חומרים</h2>
+        </div>
+        <p>אפשר לזרוק לכיור או לפח הזבל.</p>
+    </section>
+
+</main>
+
+<footer>
+    <img src="images/image1.png" alt="מכון דוידסון">
+    <p>מכון דוידסון למחנכים מדעיים | לבורנט TEAM</p>
+</footer>
+
+<script>
+// ========== PROGRESS BAR ==========
+window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+    document.getElementById('progressBar').style.width = pct + '%';
+});
+
+// ========== SCROLL REVEAL ==========
+const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+        if (e.isIntersecting) {
+            e.target.classList.add('visible');
+        }
+    });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+// ========== NAV HIGHLIGHT ==========
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('nav a');
+window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+        if (window.scrollY >= s.offsetTop - 120) current = s.id;
+    });
+    navLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+});
+
+// ========== HERO DNA CANVAS ==========
+(function() {
+    const canvas = document.getElementById('heroCanvas');
+    const ctx = canvas.getContext('2d');
+    let w, h, time = 0;
+
+    function resize() {
+        w = canvas.width = canvas.offsetWidth * devicePixelRatio;
+        h = canvas.height = canvas.offsetHeight * devicePixelRatio;
+        ctx.scale(devicePixelRatio, devicePixelRatio);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // Floating DNA particles
+    const particles = [];
+    for (let i = 0; i < 60; i++) {
+        particles.push({
+            x: Math.random() * 2000,
+            y: Math.random() * 1000,
+            r: Math.random() * 3 + 1,
+            speed: Math.random() * 0.5 + 0.2,
+            phase: Math.random() * Math.PI * 2
+        });
+    }
+
+    function drawHelix(cx, cy, amplitude, length, offset) {
+        const steps = 80;
+        ctx.lineWidth = 2.5;
+        // Strand 1
+        ctx.beginPath();
+        ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+        for (let i = 0; i <= steps; i++) {
+            const t = i / steps;
+            const x = cx - length / 2 + t * length;
+            const y = cy + Math.sin(t * Math.PI * 4 + offset) * amplitude;
+            i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        // Strand 2
+        ctx.beginPath();
+        ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+        for (let i = 0; i <= steps; i++) {
+            const t = i / steps;
+            const x = cx - length / 2 + t * length;
+            const y = cy + Math.sin(t * Math.PI * 4 + offset + Math.PI) * amplitude;
+            i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        // Rungs
+        ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= steps; i += 4) {
+            const t = i / steps;
+            const x = cx - length / 2 + t * length;
+            const y1 = cy + Math.sin(t * Math.PI * 4 + offset) * amplitude;
+            const y2 = cy + Math.sin(t * Math.PI * 4 + offset + Math.PI) * amplitude;
+            ctx.beginPath();
+            ctx.moveTo(x, y1);
+            ctx.lineTo(x, y2);
+            ctx.stroke();
+        }
+    }
+
+    function animate() {
+        const cw = canvas.offsetWidth, ch = canvas.offsetHeight;
+        ctx.clearRect(0, 0, cw, ch);
+        time += 0.015;
+
+        // Draw multiple helices
+        drawHelix(cw * 0.5, ch * 0.3, 30, cw * 0.7, time);
+        drawHelix(cw * 0.3, ch * 0.6, 20, cw * 0.5, time * 0.7 + 1);
+        drawHelix(cw * 0.7, ch * 0.75, 25, cw * 0.6, time * 1.2 + 2);
+
+        // Particles
+        particles.forEach(p => {
+            p.x += p.speed;
+            p.y += Math.sin(time + p.phase) * 0.3;
+            if (p.x > cw + 10) p.x = -10;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y % ch, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255,255,255,${0.1 + p.r / 8})`;
+            ctx.fill();
+        });
+
+        requestAnimationFrame(animate);
+    }
+    animate();
+})();
+
+// ========== EXPERIMENT SIMULATION ==========
+(function() {
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    let currentStep = 0;
+    let animTime = 0;
+    const stepLabels = [
+        'שלב 1: מעיכת התותים',
+        'שלב 2: הכנת המשפך והגזה',
+        'שלב 3: סינון המחית',
+        'שלב 4: מדידת 100 מ"ל',
+        'שלב 5: מדידת סבון מהול',
+        'שלב 6: הוספת סבון לתסנין',
+        'שלב 7: ערבוב איטי',
+        'שלב 8: הרכבת משקפי מגן',
+        'שלב 9: הוספת אתנול קר',
+        'שלב 10: צפייה בחוטי DNA'
+    ];
+
+    function resize() {
+        canvas.width = canvas.offsetWidth * devicePixelRatio;
+        canvas.height = canvas.offsetHeight * devicePixelRatio;
+        ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    function drawBeaker(x, y, w, h, fillColor, fillLevel, label) {
+        const fw = canvas.offsetWidth, fh = canvas.offsetHeight;
+        // Beaker outline
+        ctx.strokeStyle = '#888';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x, y + h);
+        ctx.lineTo(x + w, y + h);
+        ctx.lineTo(x + w, y);
+        ctx.stroke();
+        // Fill
+        if (fillLevel > 0) {
+            const fh2 = h * fillLevel;
+            ctx.fillStyle = fillColor;
+            ctx.fillRect(x + 1, y + h - fh2, w - 2, fh2 - 1);
+        }
+        // Label
+        if (label) {
+            ctx.fillStyle = '#666';
+            ctx.font = '11px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(label, x + w / 2, y + h + 16);
+        }
+    }
+
+    function drawStrawberries(cx, cy, crushed) {
+        const n = crushed ? 8 : 4;
+        for (let i = 0; i < n; i++) {
+            const angle = (i / n) * Math.PI * 2 + animTime * (crushed ? 2 : 0);
+            const r = crushed ? 8 + Math.random() * 5 : 14;
+            const dist = crushed ? 15 + Math.sin(animTime * 3 + i) * 5 : 22;
+            const sx = cx + Math.cos(angle) * dist;
+            const sy = cy + Math.sin(angle) * dist * 0.6;
+            ctx.beginPath();
+            ctx.arc(sx, sy, r, 0, Math.PI * 2);
+            ctx.fillStyle = crushed ? `rgba(200,50,50,${0.5 + Math.random() * 0.3})` : '#cc3333';
+            ctx.fill();
+            if (!crushed) {
+                // Seeds
+                ctx.fillStyle = '#ffdd44';
+                for (let j = 0; j < 3; j++) {
+                    ctx.beginPath();
+                    ctx.arc(sx + Math.cos(j * 2) * 5, sy + Math.sin(j * 2) * 5, 1.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+    }
+
+    function drawFunnel(x, y) {
+        ctx.strokeStyle = '#888';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x - 30, y);
+        ctx.lineTo(x - 6, y + 30);
+        ctx.lineTo(x - 6, y + 50);
+        ctx.moveTo(x + 30, y);
+        ctx.lineTo(x + 6, y + 30);
+        ctx.lineTo(x + 6, y + 50);
+        ctx.stroke();
+        // Gauze
+        ctx.strokeStyle = '#ccc';
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(x - 25, y + 5);
+        ctx.lineTo(x + 25, y + 5);
+        ctx.stroke();
+        ctx.setLineDash([]);
+    }
+
+    function drawDNAStrands(cx, cy, count) {
+        for (let i = 0; i < count; i++) {
+            const ox = cx + Math.sin(animTime * 2 + i * 1.3) * 15;
+            const oy = cy - i * 8 - Math.sin(animTime + i) * 5;
+            ctx.strokeStyle = `rgba(255,255,255,${0.6 + Math.sin(animTime + i) * 0.3})`;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            for (let t = 0; t < 20; t++) {
+                const tx = ox + t * 1.2;
+                const ty = oy + Math.sin(t * 0.5 + animTime * 2) * 4;
+                t === 0 ? ctx.moveTo(tx, ty) : ctx.lineTo(tx, ty);
+            }
+            ctx.stroke();
+        }
+    }
+
+    function drawScene() {
+        const w = canvas.offsetWidth, h = canvas.offsetHeight;
+        ctx.clearRect(0, 0, w, h);
+        animTime += 0.02;
+
+        const cx = w / 2, cy = h / 2;
+
+        switch(currentStep) {
+            case 0: // Mashing strawberries
+                drawBeaker(cx - 40, cy - 40, 80, 90, '#ffcccc', 0.3, 'כוס כימית');
+                const crush = Math.min(1, animTime % 3 / 2);
+                drawStrawberries(cx, cy - 10, crush > 0.5);
+                // Fork animation
+                const fy = cy - 50 + Math.sin(animTime * 4) * 15;
+                ctx.strokeStyle = '#888';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(cx + 50, fy - 20);
+                ctx.lineTo(cx + 50, fy + 10);
+                for (let i = -1; i <= 1; i++) {
+                    ctx.moveTo(cx + 50 + i * 6, fy + 10);
+                    ctx.lineTo(cx + 50 + i * 6, fy + 25);
+                }
+                ctx.stroke();
+                break;
+
+            case 1: // Funnel setup
+                drawBeaker(cx - 35, cy + 20, 70, 80, 'transparent', 0, 'כוס נקייה');
+                drawFunnel(cx, cy - 10);
+                ctx.fillStyle = '#ddd';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('פד גזה', cx, cy - 18);
+                break;
+
+            case 2: // Filtering
+                drawBeaker(cx - 35, cy + 20, 70, 80, '#ffddbb', 0.2 + Math.sin(animTime) * 0.1, 'כוס נקייה');
+                drawFunnel(cx, cy - 10);
+                // Dripping
+                const dripY = cy + 10 + (animTime * 30) % 30;
+                ctx.beginPath();
+                ctx.arc(cx, dripY, 3, 0, Math.PI * 2);
+                ctx.fillStyle = '#ee9966';
+                ctx.fill();
+                // Pulp on top
+                ctx.fillStyle = '#cc6644';
+                ctx.beginPath();
+                ctx.ellipse(cx, cy - 5, 20, 8, 0, 0, Math.PI * 2);
+                ctx.fill();
+                break;
+
+            case 3: // Measuring 100ml
+                drawBeaker(cx - 35, cy - 20, 70, 90, '#ffddbb', 0.65, 'כוס זכוכית');
+                // Measuring marks
+                for (let i = 1; i <= 4; i++) {
+                    const my = cy - 20 + 90 - i * 18;
+                    ctx.strokeStyle = '#aaa';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(cx + 35, my);
+                    ctx.lineTo(cx + 28, my);
+                    ctx.stroke();
+                    ctx.fillStyle = '#999';
+                    ctx.font = '9px Arial';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(i * 25 + '', cx + 37, my + 3);
+                }
+                ctx.fillStyle = '#cc3333';
+                ctx.font = 'bold 14px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('100 מ"ל', cx, cy + 85);
+                break;
+
+            case 4: // Measuring soap
+                drawBeaker(cx - 60, cy - 20, 50, 80, '#ffddbb', 0.65, 'תסנין');
+                drawBeaker(cx + 10, cy - 20, 50, 80, '#aaddff', 0.35, 'סבון מהול');
+                // Arrow
+                ctx.fillStyle = '#3a7bd5';
+                ctx.font = '20px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('50 מ"ל', cx + 35, cy + 75);
+                break;
+
+            case 5: // Adding soap
+                drawBeaker(cx - 35, cy - 20, 70, 90, '#ffddbb', 0.65, '');
+                // Soap layer forming
+                const soapH = Math.min(0.2, animTime % 3 * 0.1);
+                ctx.fillStyle = 'rgba(150,200,255,0.4)';
+                ctx.fillRect(cx - 34, cy - 20 + 90 * (1 - 0.65 - soapH), 68, 90 * soapH);
+                // Pouring animation
+                if (animTime % 3 < 1.5) {
+                    ctx.strokeStyle = '#aaddff';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.moveTo(cx + 50, cy - 30);
+                    ctx.quadraticCurveTo(cx + 30, cy, cx + 10, cy + 10);
+                    ctx.stroke();
+                }
+                ctx.fillStyle = '#666';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('הוספת סבון מהול', cx, cy + 85);
+                break;
+
+            case 6: // Stirring
+                drawBeaker(cx - 35, cy - 20, 70, 90, '#eeccaa', 0.7, '');
+                // Bubbles
+                for (let i = 0; i < 6; i++) {
+                    const bx = cx - 20 + Math.sin(animTime * 2 + i) * 20;
+                    const by = cy + 10 - i * 8 + Math.cos(animTime + i) * 5;
+                    ctx.beginPath();
+                    ctx.arc(bx, by, 4 + Math.sin(animTime + i) * 2, 0, Math.PI * 2);
+                    ctx.strokeStyle = 'rgba(150,200,255,0.5)';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+                // Spoon stirring
+                const sa = animTime * 2;
+                ctx.strokeStyle = '#999';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(cx + Math.cos(sa) * 15, cy + Math.sin(sa) * 8);
+                ctx.lineTo(cx + Math.cos(sa) * 15 + 30, cy - 50);
+                ctx.stroke();
+                ctx.fillStyle = '#666';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('ערבוב איטי 2-3 דקות', cx, cy + 85);
+                break;
+
+            case 7: // Safety goggles
+                // Draw goggles
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 3;
+                // Left lens
+                ctx.beginPath();
+                ctx.ellipse(cx - 25, cy - 10, 22, 18, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                // Right lens
+                ctx.beginPath();
+                ctx.ellipse(cx + 25, cy - 10, 22, 18, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                // Bridge
+                ctx.beginPath();
+                ctx.moveTo(cx - 3, cy - 10);
+                ctx.lineTo(cx + 3, cy - 10);
+                ctx.stroke();
+                // Strap
+                ctx.beginPath();
+                ctx.moveTo(cx - 47, cy - 10);
+                ctx.lineTo(cx - 60, cy - 15);
+                ctx.moveTo(cx + 47, cy - 10);
+                ctx.lineTo(cx + 60, cy - 15);
+                ctx.stroke();
+                // Lens shine
+                ctx.strokeStyle = 'rgba(100,180,255,0.4)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(cx - 30, cy - 16, 8, -0.5, 0.5);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(cx + 20, cy - 16, 8, -0.5, 0.5);
+                ctx.stroke();
+                // Pulsing warning
+                const alpha = 0.5 + Math.sin(animTime * 3) * 0.3;
+                ctx.fillStyle = `rgba(232,167,48,${alpha})`;
+                ctx.font = 'bold 16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('⚠ חובה להרכיב משקפי מגן!', cx, cy + 40);
+                break;
+
+            case 8: // Adding ethanol
+                drawBeaker(cx - 35, cy - 20, 70, 90, '#eeccaa', 0.5, '');
+                // Ethanol layer (clear/blue tint)
+                const ethH = Math.min(0.2, (animTime % 4) * 0.08);
+                ctx.fillStyle = 'rgba(200,220,255,0.5)';
+                ctx.fillRect(cx - 34, cy - 20 + 90 * (1 - 0.5 - ethH) - 2, 68, 90 * ethH);
+                // Interface line
+                const intY = cy - 20 + 90 * 0.5;
+                ctx.strokeStyle = 'rgba(150,180,220,0.6)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(cx - 34, intY);
+                ctx.lineTo(cx + 34, intY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                // Pouring from side
+                if (animTime % 4 < 2) {
+                    ctx.strokeStyle = 'rgba(180,200,240,0.7)';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(cx + 40, cy - 50);
+                    ctx.quadraticCurveTo(cx + 36, cy - 30, cx + 33, cy - 10);
+                    ctx.stroke();
+                }
+                ctx.fillStyle = '#666';
+                ctx.font = '11px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('אתנול קר', cx + 55, cy - 55);
+                ctx.fillText('תסנין + סבון', cx, cy + 85);
+                break;
+
+            case 9: // DNA visible!
+                drawBeaker(cx - 35, cy - 20, 70, 90, '#eeccaa', 0.5, '');
+                // Ethanol layer
+                ctx.fillStyle = 'rgba(200,220,255,0.4)';
+                ctx.fillRect(cx - 34, cy - 20 + 90 * 0.3, 68, 90 * 0.2);
+                // DNA strands floating up
+                drawDNAStrands(cx - 15, cy - 5, 8);
+                // Sparkle effect
+                for (let i = 0; i < 5; i++) {
+                    const sx = cx - 10 + Math.sin(animTime * 1.5 + i * 1.2) * 25;
+                    const sy = cy - 10 - i * 6 + Math.cos(animTime + i) * 4;
+                    const ss = 2 + Math.sin(animTime * 3 + i) * 1;
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, ss, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255,255,255,${0.5 + Math.sin(animTime * 2 + i) * 0.3})`;
+                    ctx.fill();
+                }
+                ctx.fillStyle = 'var(--green)';
+                ctx.font = 'bold 14px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('חוטי DNA נראים לעין!', cx, cy + 85);
+                break;
+        }
+    }
+
+    function simLoop() {
+        drawScene();
+        requestAnimationFrame(simLoop);
+    }
+    simLoop();
+
+    // Step navigation
+    const steps = document.querySelectorAll('.sim-step');
+    const prevBtn = document.getElementById('simPrev');
+    const nextBtn = document.getElementById('simNext');
+    const label = document.getElementById('simLabel');
+
+    function updateStep(n) {
+        steps.forEach((s, i) => {
+            s.classList.remove('active');
+            if (i < n) s.classList.add('completed');
+            else s.classList.remove('completed');
+            if (i === n) s.classList.add('active');
+        });
+        currentStep = n;
+        animTime = 0;
+        label.textContent = stepLabels[n];
+        prevBtn.disabled = n === 0;
+        nextBtn.disabled = n === steps.length - 1;
+    }
+
+    prevBtn.addEventListener('click', () => { if (currentStep > 0) updateStep(currentStep - 1); });
+    nextBtn.addEventListener('click', () => { if (currentStep < steps.length - 1) updateStep(currentStep + 1); });
+    steps.forEach((s, i) => s.addEventListener('click', () => updateStep(i)));
+})();
+
+// ========== CELL MEMBRANE VISUALIZATION ==========
+(function() {
+    const canvas = document.getElementById('membraneCanvas');
+    const ctx = canvas.getContext('2d');
+    let state = 'idle'; // idle, intact, soap, broken
+    let transition = 0;
+    let particles = [];
+
+    function resize() {
+        canvas.width = canvas.offsetWidth * devicePixelRatio;
+        canvas.height = canvas.offsetHeight * devicePixelRatio;
+        ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // Generate phospholipid positions for membrane
+    function generateMembrane() {
+        const lipids = [];
+        const w = canvas.offsetWidth;
+        const cy = canvas.offsetHeight / 2;
+        for (let i = 0; i < 30; i++) {
+            const x = 60 + i * ((w - 120) / 29);
+            lipids.push(
+                { x, y: cy - 12, angle: -Math.PI / 2, ox: x, oy: cy - 12 },  // outer
+                { x, y: cy + 12, angle: Math.PI / 2, ox: x, oy: cy + 12 }    // inner
+            );
+        }
+        return lipids;
+    }
+
+    let lipids = generateMembrane();
+    let soapMols = [];
+    let dnaParticles = [];
+    let time = 0;
+
+    for (let i = 0; i < 8; i++) {
+        dnaParticles.push({
+            x: canvas.offsetWidth / 2 + (Math.random() - 0.5) * 100,
+            y: canvas.offsetHeight / 2 + (Math.random() - 0.5) * 20,
+            vx: 0, vy: 0
+        });
+    }
+
+    function drawLipid(x, y, angle, color) {
+        // Head (circle)
+        ctx.beginPath();
+        ctx.arc(x, y, 5, 0, Math.PI * 2);
+        ctx.fillStyle = color || '#3388dd';
+        ctx.fill();
+        // Tails
+        const tx = x + Math.cos(angle) * 14;
+        const ty = y + Math.sin(angle) * 14;
+        ctx.strokeStyle = '#ffcc44';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(tx - 3, ty);
+        ctx.moveTo(x, y);
+        ctx.lineTo(tx + 3, ty);
+        ctx.stroke();
+    }
+
+    function drawDNA(x, y, size) {
+        ctx.strokeStyle = '#ff4466';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let t = 0; t < 12; t++) {
+            const px = x + t * 2;
+            const py = y + Math.sin(t * 0.8 + time * 2) * size;
+            t === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+    }
+
+    window.setMembraneState = function(s) {
+        state = s;
+        transition = 0;
+        document.querySelectorAll('.membrane-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('memBtn' + s.charAt(0).toUpperCase() + s.slice(1)).classList.add('active');
+        const labels = {
+            intact: 'תא שלם — קרום הפוספוליפידים מגן על התוכן הפנימי כולל ה-DNA',
+            soap: 'מולקולות הסבון חודרות לקרום ומפרקות את מבנה השומנים',
+            broken: 'הקרום פורק לחלוטין — ה-DNA משתחרר לתמיסה!'
+        };
+        document.getElementById('membraneLabel').textContent = labels[s];
+        if (s === 'intact') {
+            lipids = generateMembrane();
+            soapMols = [];
+        }
+        if (s === 'soap') {
+            soapMols = [];
+            for (let i = 0; i < 12; i++) {
+                soapMols.push({
+                    x: Math.random() < 0.5 ? -20 : canvas.offsetWidth + 20,
+                    y: canvas.offsetHeight / 2 + (Math.random() - 0.5) * 80,
+                    vx: 0, vy: 0, arrived: false
+                });
+            }
+        }
+    };
+
+    function animate() {
+        const w = canvas.offsetWidth, h = canvas.offsetHeight;
+        ctx.clearRect(0, 0, w, h);
+        time += 0.02;
+        transition = Math.min(1, transition + 0.008);
+
+        const cy = h / 2;
+
+        if (state === 'idle' || state === 'intact') {
+            // Draw intact membrane
+            lipids.forEach(l => {
+                l.x = l.ox + Math.sin(time + l.ox * 0.05) * 2;
+                l.y = l.oy + Math.cos(time + l.ox * 0.03) * 1;
+                drawLipid(l.x, l.y, l.angle);
+            });
+            // DNA inside
+            for (let i = 0; i < 4; i++) {
+                drawDNA(w / 2 - 15 + i * 8, cy + (i - 2) * 3, 3);
+            }
+            // Nucleus hint
+            ctx.strokeStyle = 'rgba(255,68,102,0.2)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.ellipse(w / 2, cy, 35, 15, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        if (state === 'soap') {
+            // Lipids start to scatter
+            lipids.forEach(l => {
+                const scatter = transition * 0.5;
+                l.x = l.ox + Math.sin(time * 2 + l.ox * 0.1) * (3 + scatter * 15);
+                l.y = l.oy + Math.cos(time * 2 + l.ox * 0.08) * (2 + scatter * 10);
+                const jitter = scatter * 0.5;
+                drawLipid(l.x, l.y, l.angle + Math.sin(time + l.ox) * jitter);
+            });
+            // Soap molecules approaching
+            soapMols.forEach(s => {
+                const tx = w / 2 + (Math.random() - 0.5) * 200;
+                s.x += (tx - s.x) * 0.01;
+                s.y += (cy - s.y) * 0.005 + Math.sin(time + s.x) * 0.5;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, 6, 0, Math.PI * 2);
+                ctx.fillStyle = '#44cc88';
+                ctx.fill();
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 8px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('S', s.x, s.y + 3);
+            });
+            // DNA still inside
+            for (let i = 0; i < 4; i++) {
+                drawDNA(w / 2 - 15 + i * 8, cy + (i - 2) * 3, 3);
+            }
+        }
+
+        if (state === 'broken') {
+            // Lipids fully scattered
+            lipids.forEach((l, i) => {
+                l.x = l.ox + Math.sin(time * 1.5 + i * 0.3) * (30 + transition * 60);
+                l.y = l.oy + Math.cos(time * 1.2 + i * 0.4) * (20 + transition * 40);
+                drawLipid(l.x, l.y, l.angle + time + i * 0.5, 'rgba(50,130,220,0.4)');
+            });
+            // DNA released and floating
+            dnaParticles.forEach((d, i) => {
+                d.x += Math.sin(time + i * 1.5) * 0.8;
+                d.y += Math.cos(time * 0.7 + i) * 0.5;
+                drawDNA(d.x, d.y, 5 + Math.sin(time + i) * 2);
+            });
+            // "Released!" label
+            const a = 0.5 + Math.sin(time * 2) * 0.3;
+            ctx.fillStyle = `rgba(255,68,102,${a})`;
+            ctx.font = 'bold 16px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('DNA משתחרר!', w / 2, h - 20);
+        }
+
+        requestAnimationFrame(animate);
+    }
+    animate();
+})();
+
+// ========== PLOIDY DNA BARS ==========
+(function() {
+    const humanWrap = document.getElementById('humanDna');
+    const strawWrap = document.getElementById('strawberryDna');
+    for (let i = 0; i < 2; i++) {
+        const d = document.createElement('div');
+        d.className = 'dna-copy';
+        d.style.animationDelay = (i * 0.15) + 's';
+        humanWrap.appendChild(d);
+    }
+    for (let i = 0; i < 8; i++) {
+        const d = document.createElement('div');
+        d.className = 'dna-copy';
+        d.style.animationDelay = (i * 0.1) + 's';
+        strawWrap.appendChild(d);
+    }
+})();
+
+// ========== DNA PRECIPITATION SIMULATION ==========
+(function() {
+    const canvas = document.getElementById('precipCanvas');
+    const ctx = canvas.getContext('2d');
+    let running = false;
+    let time = 0;
+    let ethLevel = 0;
+    let dnaMols = [];
+    let waterMols = [];
+
+    function resize() {
+        canvas.width = canvas.offsetWidth * devicePixelRatio;
+        canvas.height = canvas.offsetHeight * devicePixelRatio;
+        ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    function initMols() {
+        const w = canvas.offsetWidth, h = canvas.offsetHeight;
+        dnaMols = [];
+        waterMols = [];
+        for (let i = 0; i < 15; i++) {
+            dnaMols.push({
+                x: w * 0.2 + Math.random() * w * 0.6,
+                y: h * 0.5 + Math.random() * h * 0.35,
+                vy: 0, len: 15 + Math.random() * 20,
+                phase: Math.random() * Math.PI * 2,
+                precipitated: false
+            });
+        }
+        for (let i = 0; i < 40; i++) {
+            waterMols.push({
+                x: Math.random() * w,
+                y: h * 0.4 + Math.random() * h * 0.5,
+                vx: (Math.random() - 0.5) * 1,
+                vy: (Math.random() - 0.5) * 1
+            });
+        }
+    }
+    initMols();
+
+    window.updateTempLabel = function() {
+        const v = document.getElementById('precipTemp').value;
+        document.getElementById('tempLabel').textContent = v + '°C';
+    };
+
+    window.startPrecipitation = function() {
+        if (running) return;
+        running = true;
+        ethLevel = 0;
+        document.getElementById('precipLabel').textContent = 'האתנול מתווסף... צפו ב-DNA עולה!';
+    };
+
+    window.resetPrecipitation = function() {
+        running = false;
+        ethLevel = 0;
+        time = 0;
+        initMols();
+        document.getElementById('precipLabel').textContent = 'לחצו "הוסיפו אתנול" כדי להתחיל את הסימולציה';
+    };
+
+    function animate() {
+        const w = canvas.offsetWidth, h = canvas.offsetHeight;
+        ctx.clearRect(0, 0, w, h);
+        time += 0.02;
+
+        const temp = parseInt(document.getElementById('precipTemp').value);
+        const coldFactor = Math.max(0.3, 1 - (20 - temp) / 60); // colder = more precipitation
+
+        // Draw beaker
+        ctx.strokeStyle = '#999';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(w * 0.1, h * 0.08, w * 0.8, h * 0.85);
+
+        // Water layer (bottom)
+        ctx.fillStyle = 'rgba(255,220,187,0.4)';
+        ctx.fillRect(w * 0.1 + 1, h * 0.45, w * 0.8 - 2, h * 0.48);
+
+        // Ethanol layer (top)
+        if (ethLevel > 0) {
+            const eH = ethLevel * h * 0.35;
+            ctx.fillStyle = `rgba(200,220,255,${0.3 + ethLevel * 0.2})`;
+            ctx.fillRect(w * 0.1 + 1, h * 0.45 - eH, w * 0.8 - 2, eH);
+            // Interface line
+            ctx.strokeStyle = 'rgba(150,180,220,0.6)';
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(w * 0.1, h * 0.45);
+            ctx.lineTo(w * 0.9, h * 0.45);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#aaa';
+            ctx.font = '11px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('אתנול', w * 0.5, h * 0.45 - eH / 2);
+            ctx.fillText('תסנין תותים + סבון', w * 0.5, h * 0.7);
+        }
+
+        if (running) {
+            ethLevel = Math.min(1, ethLevel + 0.003);
+
+            // DNA precipitation
+            dnaMols.forEach(d => {
+                if (ethLevel > 0.2 && !d.precipitated) {
+                    // Move upward toward interface
+                    const targetY = h * 0.45 - ethLevel * h * 0.15;
+                    const speed = (1 - coldFactor) * 0.8 + 0.2;
+                    d.vy -= speed * 0.02;
+                    d.y += d.vy;
+                    d.x += Math.sin(time + d.phase) * 0.5;
+                    if (d.y < targetY) {
+                        d.y = targetY + Math.random() * 20;
+                        d.vy *= -0.1;
+                        d.precipitated = true;
+                    }
+                }
+                if (d.precipitated) {
+                    // Float gently at interface
+                    d.y += Math.sin(time * 0.5 + d.phase) * 0.3;
+                    d.x += Math.sin(time * 0.3 + d.phase * 2) * 0.4;
+                }
+
+                // Draw DNA strand
+                ctx.strokeStyle = d.precipitated ? 'rgba(255,255,255,0.9)' : 'rgba(255,80,100,0.6)';
+                ctx.lineWidth = d.precipitated ? 2.5 : 1.5;
+                ctx.beginPath();
+                for (let t = 0; t < d.len; t++) {
+                    const px = d.x + t * 1.5;
+                    const py = d.y + Math.sin(t * 0.5 + time * 2 + d.phase) * (d.precipitated ? 5 : 3);
+                    t === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+            });
+
+            if (ethLevel >= 0.8) {
+                const pCount = dnaMols.filter(d => d.precipitated).length;
+                document.getElementById('precipLabel').textContent =
+                    `נשקעו ${pCount} מתוך ${dnaMols.length} מולקולות DNA — ${temp < 0 ? 'הטמפרטורה הנמוכה משפרת את השיקוע!' : 'נסו לקרר יותר את האתנול!'}`;
+            }
+        } else {
+            // Draw static DNA in solution
+            dnaMols.forEach(d => {
+                d.x += Math.sin(time + d.phase) * 0.3;
+                d.y += Math.cos(time * 0.7 + d.phase) * 0.2;
+                ctx.strokeStyle = 'rgba(255,80,100,0.5)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                for (let t = 0; t < d.len; t++) {
+                    const px = d.x + t * 1.5;
+                    const py = d.y + Math.sin(t * 0.5 + time + d.phase) * 3;
+                    t === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+            });
+        }
+
+        // Water molecules
+        waterMols.forEach(m => {
+            m.x += m.vx + Math.sin(time + m.x * 0.01) * 0.2;
+            m.y += m.vy + Math.cos(time + m.y * 0.01) * 0.2;
+            if (m.x < w * 0.1) m.vx = Math.abs(m.vx);
+            if (m.x > w * 0.9) m.vx = -Math.abs(m.vx);
+            if (m.y < h * 0.1) m.vy = Math.abs(m.vy);
+            if (m.y > h * 0.9) m.vy = -Math.abs(m.vy);
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, 3, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(68,136,255,0.25)';
+            ctx.fill();
+        });
+
+        // Labels
+        ctx.fillStyle = '#888';
+        ctx.font = '11px Arial';
+        ctx.textAlign = 'right';
+        ctx.fillText(`טמפרטורה: ${temp}°C`, w * 0.88, h * 0.06);
+
+        requestAnimationFrame(animate);
+    }
+    animate();
+})();
+
+// ========== HYDROGEN BOND VISUALIZATION ==========
+(function() {
+    const canvas = document.getElementById('hbondCanvas');
+    const ctx = canvas.getContext('2d');
+    let time = 0;
+
+    function resize() {
+        canvas.width = canvas.offsetWidth * devicePixelRatio;
+        canvas.height = canvas.offsetHeight * devicePixelRatio;
+        ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // Molecules
+    const waters = [], dnas = [], ethanols = [];
+    const w0 = () => canvas.offsetWidth;
+    const h0 = () => canvas.offsetHeight;
+
+    for (let i = 0; i < 20; i++) {
+        waters.push({ x: Math.random() * 800, y: Math.random() * 200, vx: (Math.random() - 0.5) * 0.5, vy: (Math.random() - 0.5) * 0.5 });
+    }
+    for (let i = 0; i < 5; i++) {
+        dnas.push({ x: 100 + Math.random() * 300, y: 60 + Math.random() * 80, vx: (Math.random() - 0.5) * 0.2, vy: (Math.random() - 0.5) * 0.2 });
+    }
+    for (let i = 0; i < 8; i++) {
+        ethanols.push({ x: 400 + Math.random() * 300, y: 40 + Math.random() * 120, vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3 });
+    }
+
+    function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+
+    function animate() {
+        const w = canvas.offsetWidth, h = canvas.offsetHeight;
+        ctx.clearRect(0, 0, w, h);
+        time += 0.015;
+
+        // Background labels
+        ctx.fillStyle = 'rgba(0,0,0,0.05)';
+        ctx.font = 'bold 14px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('לפני הוספת אתנול', w * 0.25, 18);
+        ctx.fillText('אחרי הוספת אתנול', w * 0.75, 18);
+
+        // Divider
+        ctx.strokeStyle = 'rgba(0,0,0,0.08)';
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(w / 2, 0);
+        ctx.lineTo(w / 2, h);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Move and bounce all molecules
+        [...waters, ...dnas, ...ethanols].forEach(m => {
+            m.x += m.vx; m.y += m.vy;
+            if (m.x < 10) m.vx = Math.abs(m.vx);
+            if (m.x > w - 10) m.vx = -Math.abs(m.vx);
+            if (m.y < 25) m.vy = Math.abs(m.vy);
+            if (m.y > h - 10) m.vy = -Math.abs(m.vy);
+        });
+
+        // Draw hydrogen bonds (dashed lines between close molecules)
+        // Left side: water bonds with DNA
+        waters.filter(m => m.x < w / 2).forEach(wm => {
+            dnas.forEach(d => {
+                const dd = dist(wm, d);
+                if (dd < 60) {
+                    ctx.strokeStyle = `rgba(150,150,150,${0.4 * (1 - dd / 60)})`;
+                    ctx.lineWidth = 1;
+                    ctx.setLineDash([3, 3]);
+                    ctx.beginPath();
+                    ctx.moveTo(wm.x, wm.y);
+                    ctx.lineTo(d.x, d.y);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+            });
+        });
+
+        // Right side: water bonds with ethanol (not DNA)
+        waters.filter(m => m.x >= w / 2).forEach(wm => {
+            ethanols.forEach(e => {
+                const dd = dist(wm, e);
+                if (dd < 50) {
+                    ctx.strokeStyle = `rgba(150,150,150,${0.4 * (1 - dd / 50)})`;
+                    ctx.lineWidth = 1;
+                    ctx.setLineDash([3, 3]);
+                    ctx.beginPath();
+                    ctx.moveTo(wm.x, wm.y);
+                    ctx.lineTo(e.x, e.y);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+            });
+        });
+
+        // DNA on right side clumps together
+        for (let i = 0; i < dnas.length; i++) {
+            for (let j = i + 1; j < dnas.length; j++) {
+                const dd = dist(dnas[i], dnas[j]);
+                if (dd < 40 && dnas[i].x > w / 2) {
+                    ctx.strokeStyle = `rgba(255,68,100,${0.3 * (1 - dd / 40)})`;
+                    ctx.lineWidth = 1.5;
+                    ctx.setLineDash([2, 2]);
+                    ctx.beginPath();
+                    ctx.moveTo(dnas[i].x, dnas[i].y);
+                    ctx.lineTo(dnas[j].x, dnas[j].y);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+            }
+        }
+
+        // Draw molecules
+        waters.forEach(m => {
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, 7, 0, Math.PI * 2);
+            ctx.fillStyle = '#4488ff';
+            ctx.fill();
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 7px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('H₂O', m.x, m.y + 2.5);
+        });
+
+        dnas.forEach(m => {
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, 10, 0, Math.PI * 2);
+            ctx.fillStyle = '#ff4466';
+            ctx.fill();
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 7px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('DNA', m.x, m.y + 2.5);
+        });
+
+        ethanols.forEach(m => {
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, 8, 0, Math.PI * 2);
+            ctx.fillStyle = '#44cc88';
+            ctx.fill();
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 6px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('EtOH', m.x, m.y + 2.5);
+        });
+
+        requestAnimationFrame(animate);
+    }
+    animate();
+})();
+</script>
+
+</body>
+</html>
